@@ -32,7 +32,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#".*telegram.*|Band"#
+    match app-id=r#".*(T|t)elegram.*|Band"#
     open-maximized false
     open-focused false
     open-on-workspace "󰻞"
