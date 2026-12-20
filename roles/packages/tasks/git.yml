@@ -1,4 +1,10 @@
 ---
+- name: Ensure ssh dir is created
+  ansible.builtin.file:
+    path: "{{ packages_git_ssh_config_dir }}"
+    state: directory
+    recurse: true
+
 - name: Configure git
   ansible.builtin.template:
     src: "{{ item.src }}"

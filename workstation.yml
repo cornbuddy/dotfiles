@@ -4,6 +4,10 @@
   gather_facts: true
 
   roles:
+    - role: nixos
+      tags: [distro, nix]
+      when: ansible_distribution == 'NixOS'
+
     - role: packages
       tags: packages
 
@@ -12,7 +16,3 @@
         user_shell: "{{ ansible_env.HOME }}/.nix-profile/bin/fish"
       tags: distro
       when: ansible_distribution == 'Ubuntu'
-
-    - role: nixos
-      tags: [distro, nix]
-      when: ansible_distribution == 'NixOS'
