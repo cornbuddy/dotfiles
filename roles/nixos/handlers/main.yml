@@ -4,8 +4,13 @@
   listen: Nixos rebuild
   become: true
 
-- name: &switch nixos-rebuild switch --upgrade
-  command: *switch
+- name: &upgrade nixos-rebuild switch --upgrade
+  command: *upgrade
+  listen: Nixos rebuild
+  become: true
+
+- name: &bootloader nixos-rebuild switch --install-bootloader
+  command: *bootloader
   listen: Nixos rebuild
   become: true
 

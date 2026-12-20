@@ -8,7 +8,7 @@
     ./packages.nix
   ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 
   console = {
     earlySetup = true;
@@ -77,9 +77,16 @@
     extraGroups = ["networkmanager" "wheel" "input" "docker" "audio"];
   };
 
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 5;
+  boot.loader = {
+    systemd-boot.enable = false;
+    efi.canTouchEfiVariables = true;
+    grub = {
+      enable = true;
+      device = "nodev";
+      efiSupport = true;
+      useOSProber = true; # Optional: mainly useful for detecting Windows
+    };
+  };
 
   powerManagement.cpuFreqGovernor = "powersave";
 }
