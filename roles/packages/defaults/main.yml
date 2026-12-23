@@ -50,6 +50,7 @@ packages_tmux_status_gitmux: >-
 packages_tmux_status_right: >-
   #H {{ packages_tmux_status_battery }} {{ packages_tmux_status_gitmux }}
 
-packages_fonts_force_checkout: false
+packages_fonts_force_install: false
 packages_fonts_url: https://github.com/ryanoasis/nerd-fonts.git
 packages_fonts_dir: "{{ ansible_env.HOME }}/.nerd-fonts"
+packages_fonts_install_cmd: ./install.sh install UbuntuMono JetBrainsMono

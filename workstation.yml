@@ -3,11 +3,13 @@
   hosts: localhost
   gather_facts: true
 
-  roles:
-    - role: nixos
+  pre_tasks:
+    - ansible.builtin.import_role:
+        name: nixos
       tags: [distro, nix]
       when: ansible_distribution == 'NixOS'
 
+  roles:
     - role: packages
       tags: packages
 

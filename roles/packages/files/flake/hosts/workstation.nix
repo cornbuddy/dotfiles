@@ -1,7 +1,8 @@
 {pkgs, ...}:
 with pkgs; [
-  fish
   darktable
   qimgv
   llmfit
+  opencode
+  nvtopPackages.nvidia
 ]
