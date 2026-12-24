@@ -1,13 +1,9 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: {
-  imports = [
-    ./hardware-configuration.nix
-    ./packages.nix
-  ];
-
   system.stateVersion = "26.11";
 
   console = {
@@ -45,7 +41,6 @@
   nix.gc.options = "--delete-older-than 3d";
 
   networking.firewall.enable = false;
-  networking.hostName = "workstation";
   networking.networkmanager.enable = true;
   networking.networkmanager.insertNameservers = ["1.1.1.1" "1.0.0.1"];
 
@@ -66,7 +61,7 @@
   services.upower.enable = true;
   services.logind.settings.Login = {
     HandleLidSwitch = "lock";
-    HandlePowerKey = "suspend";
+    HandlePowerKey = lib.mkDefault "suspend";
     HandlePowerKeyLongPress = "poweroff";
   };
 
@@ -75,17 +70,6 @@
     isNormalUser = true;
     description = "cornbuddy";
     extraGroups = ["networkmanager" "wheel" "input" "docker" "audio"];
-  };
-
-  boot.loader = {
-    systemd-boot.enable = false;
-    efi.canTouchEfiVariables = true;
-    grub = {
-      enable = true;
-      device = "nodev";
-      efiSupport = true;
-      useOSProber = true; # Optional: mainly useful for detecting Windows
-    };
   };
 
   powerManagement.cpuFreqGovernor = "powersave";

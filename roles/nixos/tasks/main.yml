@@ -1,13 +1,27 @@
 ---
-- name: Configure
+- name: Find target NixOS host profile
+  ansible.builtin.stat:
+    path: "{{ role_path }}/files/hosts/{{ nixos_flake_host }}.nix"
+  register: nixos_host_profile
+
+- name: Fail when the target NixOS host profile does not exist
+  ansible.builtin.assert:
+    that:
+      - nixos_host_profile.stat.exists
+    fail_msg: >-
+      No flake host profile for '{{ nixos_flake_host }}'.
+      On a fresh NixOS install the hostname is still 'nixos', so select the
+      target machine explicitly, for example:
+      make workstation ARGS='--extra-vars nixos_flake_host=workstation'
+      Available profiles live in roles/nixos/files/hosts/.
+
+- name: Configure NixOS flake
   ansible.builtin.copy:
-    src: "{{ item.src }}"
-    dest: "{{ item.dest }}"
+    src: "{{ role_path }}/files/"
+    dest: "{{ nixos_config_directory }}/"
+    owner: root
+    group: root
     mode: "0644"
+    directory_mode: "0755"
   become: true
   notify: Nixos rebuild
-  loop:
-    - src: packages.nix
-      dest: "{{ nixos_config_directory }}/packages.nix"
-    - src: configuration.nix
-      dest: "{{ nixos_config_directory }}/configuration.nix"

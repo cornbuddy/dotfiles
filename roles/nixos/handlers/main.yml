@@ -1,20 +1,8 @@
 ---
-- name: &update nix-channel --update
-  command: *update
-  listen: Nixos rebuild
+- name: Nixos rebuild
+  command: >-
+    nixos-rebuild switch
+    --flake {{ nixos_config_directory }}#{{ nixos_flake_host }}
+    --install-bootloader
   become: true
-
-- name: &upgrade nixos-rebuild switch --upgrade
-  command: *upgrade
   listen: Nixos rebuild
-  become: true
-
-- name: &bootloader nixos-rebuild switch --install-bootloader
-  command: *bootloader
-  listen: Nixos rebuild
-  become: true
-
-- name: &boot nixos-rebuild boot
-  command: *boot
-  listen: Nixos rebuild
-  become: true

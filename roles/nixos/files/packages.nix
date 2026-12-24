@@ -1,19 +1,14 @@
-# here live installed packages and their configurations
+# Common packages and services shared by all machines.
 {
   config,
   pkgs,
   ...
-}: let
-  unstable =
-    import
-    (fetchTarball "https://github.com/nixos/nixpkgs/tarball/nixos-unstable")
-    {config = config.nixpkgs.config;};
-in {
+}: {
   nixpkgs.config.allowUnfree = true;
 
   programs.niri.enable = true;
   programs.fish.enable = true;
-  environment.systemPackages = with unstable; [
+  environment.systemPackages = with pkgs; [
     tuigreet
     alacritty
     firefox-bin
@@ -30,7 +25,6 @@ in {
   security.polkit.enable = true;
   security.pam.services.veila = {};
 
-  services.upower.enable = true;
   services.power-profiles-daemon.enable = true;
   services.openssh.enable = true;
   services.pipewire = {
@@ -49,8 +43,8 @@ in {
       };
     };
   };
+
   # hide kernel messages to print nice tui
   boot.kernelParams = ["quiet" "loglevel=3"];
-
   boot.kernelPackages = pkgs.linuxPackages_latest;
 }
