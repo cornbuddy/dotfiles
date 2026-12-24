@@ -1,0 +1,41 @@
+---
+- name: Validate flake
+  block:
+    - name: Create staging directory for flake validation
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: flake-validation-
+      register: flake_staging
+
+    - name: Stage flake files for validation
+      ansible.builtin.copy:
+        src: "{{ flake_source }}/"
+        dest: "{{ flake_staging.path }}/"
+        mode: "0644"
+        directory_mode: "0755"
+
+    - name: Stage extra files for flake validation
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ flake_staging.path }}/{{ item.dest }}"
+        remote_src: true
+        mode: "0644"
+      loop: "{{ flake_extra_files }}"
+      loop_control:
+        label: "{{ item.src }}"
+
+    - name: Run nix flake check on the staged flake
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          {{ flake_prelude }}
+          nix --extra-experimental-features 'nix-command flakes' \
+            flake check --no-build {{ flake_check_args | join(' ') }} \
+            "path:{{ flake_staging.path }}"
+      changed_when: false
+  always:
+    - name: Remove flake validation staging directory
+      ansible.builtin.file:
+        path: "{{ flake_staging.path }}"
+        state: absent
+      when: flake_staging.path is defined

@@ -1,13 +1,7 @@
-# Common packages and services shared by all machines.
-{
-  config,
-  pkgs,
-  ...
-}: {
-  nixpkgs.config.allowUnfree = true;
-
+{pkgs, ...}: {
+  # ui
+  hardware.graphics.enable = true;
   programs.niri.enable = true;
-  programs.fish.enable = true;
   environment.systemPackages = with pkgs; [
     tuigreet
     alacritty
@@ -17,16 +11,13 @@
     veila
   ];
 
-  security.sudo-rs = {
-    enable = true;
-    wheelNeedsPassword = false;
-    execWheelOnly = true;
-  };
+  # screen lock
   security.polkit.enable = true;
   security.pam.services.veila = {};
 
+  # audio
+  security.rtkit.enable = true;
   services.power-profiles-daemon.enable = true;
-  services.openssh.enable = true;
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -34,6 +25,7 @@
     pulse.enable = true;
   };
 
+  # display manager
   services.greetd = {
     enable = true;
     settings = {
@@ -43,8 +35,6 @@
       };
     };
   };
-
   # hide kernel messages to print nice tui
   boot.kernelParams = ["quiet" "loglevel=3"];
-  boot.kernelPackages = pkgs.linuxPackages_latest;
 }

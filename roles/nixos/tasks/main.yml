@@ -15,6 +15,29 @@
       make workstation ARGS='--extra-vars nixos_flake_host=workstation'
       Available profiles live in roles/nixos/files/hosts/.
 
+- name: Check for the machine-local hardware configuration
+  ansible.builtin.stat:
+    path: "{{ nixos_config_directory }}/hardware-configuration.nix"
+  register: nixos_hardware_configuration
+
+- name: Fail when the hardware configuration is missing
+  ansible.builtin.assert:
+    that:
+      - nixos_hardware_configuration.stat.exists
+    fail_msg: >-
+      {{ nixos_config_directory }}/hardware-configuration.nix is required to
+      validate and build the flake. Generate it first with:
+      sudo nixos-generate-config
+
+- name: Validate the complete flake before deploying it
+  ansible.builtin.import_role:
+    name: flake
+  vars:
+    flake_source: "{{ playbook_dir }}/roles/nixos/files"
+    flake_extra_files:
+      - src: "{{ nixos_config_directory }}/hardware-configuration.nix"
+        dest: hardware-configuration.nix
+
 - name: Configure NixOS flake
   ansible.builtin.copy:
     src: "{{ role_path }}/files/"

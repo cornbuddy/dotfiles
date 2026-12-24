@@ -12,6 +12,19 @@
       Add roles/packages/files/flake/hosts/{{ packages_flake_output }}.nix
       (or correct packages_flake_output).
 
+- name: Validate the complete flake before activating it
+  ansible.builtin.import_role:
+    name: flake
+  vars:
+    flake_source: "{{ playbook_dir }}/roles/packages/files/flake"
+    flake_prelude: |
+      {% if ansible_distribution != 'NixOS' %}
+      . {{ packages_nix_daemon }}.sh
+      {% endif %}
+      export PATH="{{ packages_nix_profile_bin }}:$PATH"
+    flake_check_args:
+      - --all-systems
+
 - name: Activate flake
   ansible.builtin.shell: |-
     {% if ansible_distribution != 'NixOS' %}

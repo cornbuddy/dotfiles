@@ -10,7 +10,6 @@ packages_nix_daemon: >-
 
 packages_tmux_gitmux_config_path: "{{ packages_xdg_config }}/gitmux/gitmux.yml"
 
-
 packages_fish_bin: >-
   {{ '/run/current-system/sw/bin' if ansible_distribution == 'NixOS'
   else packages_nix_profile_bin }}/fish

@@ -1,9 +1,10 @@
-# Workstation-specific settings: NVIDIA/CUDA, Ollama and its bootloader.
 {
   config,
   pkgs,
   ...
 }: {
+  imports = [../components/gui.nix];
+
   nix.settings.substituters = ["https://cache.nixos-cuda.org"];
   nix.settings.trusted-public-keys = ["cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="];
 
@@ -24,16 +25,5 @@
     modesetting.enable = true;
     open = true; # true for RTX 20-series / Turing or newer; false for older GPUs
     package = config.boot.kernelPackages.nvidiaPackages.stable;
-  };
-
-  boot.loader = {
-    systemd-boot.enable = false;
-    efi.canTouchEfiVariables = true;
-    grub = {
-      enable = true;
-      device = "nodev";
-      efiSupport = true;
-      useOSProber = true; # Optional: mainly useful for detecting Windows
-    };
   };
 }
