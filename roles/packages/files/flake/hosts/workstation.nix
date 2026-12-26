@@ -4,5 +4,5 @@ with pkgs; [
   qimgv
   llmfit
   opencode
-  nvtopPackages.nvidia
+  nvtop
 ]
