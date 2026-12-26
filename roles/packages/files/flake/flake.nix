@@ -12,11 +12,29 @@
     # each supported system gets its own package set and toolbox
     systems = ["x86_64-linux" "aarch64-linux"];
 
+    # Work around packages broken by recent nixpkgs updates.
+    overlay = _final: prev: {
+      # devenv pins a Nix 2.35 fork that still uses the libgit2 1.x API,
+      # while nixpkgs' nixComponents_git now links against libgit2 2.0.
+      devenv = prev.devenv.override {
+        nixVersions = prev.nixVersions.extend (_: nvPrev: {
+          nixComponents_git = nvPrev.nixComponents_git.overrideScope (_: _: {
+            libgit2 = prev.libgit2;
+          });
+        });
+      };
+
+      # ccls 0.20250815 is incompatible with the LLVM 22+ API.
+      ccls = prev.ccls.override {
+        llvmPackages = prev.llvmPackages_21;
+      };
+    };
+
     # apply f once per system, with that system's own pkgs
     forAllSystems = f:
       builtins.listToAttrs (map (system: {
           name = system;
-          value = f (nixpkgs.legacyPackages.${system});
+          value = f (nixpkgs.legacyPackages.${system}.extend overlay);
         })
         systems);
 
