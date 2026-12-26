@@ -4,8 +4,8 @@
   ...
 }: {
   system.stateVersion = "26.11";
-
   nixpkgs.config.allowUnfree = true;
+  hardware.enableAllFirmware = true;
 
   console = {
     earlySetup = true;
@@ -30,8 +30,6 @@
       "eceff4"
     ];
   };
-
-  hardware.enableAllFirmware = true;
 
   nix.settings.experimental-features = ["nix-command" "flakes"];
   nix.settings.auto-optimise-store = true;
